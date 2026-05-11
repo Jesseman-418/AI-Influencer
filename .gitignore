@@ -1,0 +1,45 @@
+# Models (huge files — never commit)
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+*.gguf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+
+# Generated assets (regenerable, keep repo light)
+images/*.png
+images/*.jpg
+videos/*.mp4
+videos/*.mov
+voice/*.wav
+voice/*.mp3
+outputs/*
+
+# But keep folder structure
+!images/.gitkeep
+!videos/.gitkeep
+!voice/.gitkeep
+!outputs/.gitkeep
+
+# Hero face + bible — DO commit
+!character/hero.png
+!character/character-bible.md
+
+# Local config
+.env
+*.local
+
+# ComfyUI
+ComfyUI/
