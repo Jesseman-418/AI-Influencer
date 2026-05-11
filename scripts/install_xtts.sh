@@ -1,21 +1,28 @@
 #!/usr/bin/env bash
 # Install Coqui XTTS-v2 for voice cloning
-# Mac M-series
+# Uses uv with Python 3.11 (Coqui TTS doesn't support 3.12)
 
 set -e
 
 cd "$(dirname "$0")/.."
 
-if [ ! -d "venv-xtts" ]; then
-  python3 -m venv venv-xtts
+if ! command -v uv >/dev/null 2>&1; then
+  echo "uv not found. Install: curl -LsSf https://astral.sh/uv/install.sh | sh"
+  exit 1
 fi
+
+# Create Python 3.11 venv via uv
+if [ ! -d "venv-xtts" ]; then
+  uv venv venv-xtts --python 3.11
+fi
+
 source venv-xtts/bin/activate
 
-pip install --upgrade pip
-pip install TTS
+uv pip install --upgrade pip
+uv pip install TTS
 
 echo ""
-echo "Coqui XTTS-v2 installed."
+echo "Coqui XTTS-v2 installed (Python 3.11 venv)."
 echo ""
 echo "USAGE — clone a voice from a 6-10s WAV sample:"
 echo ""

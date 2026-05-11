@@ -32,7 +32,10 @@ if [ ! -d "ComfyUI-PuLID-Flux" ]; then
   git clone https://github.com/balazik/ComfyUI-PuLID-Flux.git
 fi
 cd ComfyUI-PuLID-Flux
-pip install -r requirements.txt
+# Skip onnxruntime-gpu — that's CUDA-only. Mac uses onnxruntime (CPU/MPS).
+grep -v "onnxruntime-gpu" requirements.txt > requirements-mac.txt
+pip install -r requirements-mac.txt
+rm requirements-mac.txt
 cd ../..
 
 echo ""
