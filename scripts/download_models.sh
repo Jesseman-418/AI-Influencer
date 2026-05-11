@@ -1,28 +1,36 @@
 #!/usr/bin/env bash
 # Download required model weights for ComfyUI + PuLID-Flux II
-# ~12GB total. Requires HuggingFace account + token for Flux.1-dev (gated).
+# ~22GB total. Requires HuggingFace token + Flux.1-dev license accepted.
 
 set -e
 
 cd "$(dirname "$0")/.."
+
+# Auto-load HF_TOKEN from .env (gitignored) if present
+if [ -f ".env" ]; then
+  set -a
+  source .env
+  set +a
+fi
 
 if [ ! -d "ComfyUI" ]; then
   echo "ERROR: ComfyUI not installed. Run install_comfyui.sh first."
   exit 1
 fi
 
-if ! command -v huggingface-cli >/dev/null 2>&1; then
-  ComfyUI/venv/bin/pip install -U "huggingface_hub[cli]"
+HF=ComfyUI/venv/bin/hf
+
+if [ -z "$HF_TOKEN" ]; then
+  echo ""
+  echo "No HF_TOKEN found. Two options:"
+  echo "  A) Add to .env file (recommended — auto-loads next time):"
+  echo "     echo 'HF_TOKEN=hf_xxx_your_token' > .env && chmod 600 .env"
+  echo "  B) Login interactively now:"
+  echo "     Get token: https://huggingface.co/settings/tokens (read access)"
+  echo "     Accept Flux.1-dev license: https://huggingface.co/black-forest-labs/FLUX.1-dev"
+  echo ""
+  $HF auth login
 fi
-
-HF=ComfyUI/venv/bin/huggingface-cli
-
-echo ""
-echo "Step 1 of 4 — HuggingFace login (paste your token)"
-echo "  Get token: https://huggingface.co/settings/tokens (read access)"
-echo "  Accept Flux.1-dev license: https://huggingface.co/black-forest-labs/FLUX.1-dev"
-echo ""
-$HF login
 
 mkdir -p ComfyUI/models/{unet,vae,clip,pulid,insightface}
 
@@ -32,9 +40,12 @@ $HF download black-forest-labs/FLUX.1-dev flux1-dev.safetensors \
   --local-dir ComfyUI/models/unet
 
 echo ""
-echo "Step 3 of 4 — Flux VAE + CLIP"
+echo "Step 3a of 4 — Flux VAE"
 $HF download black-forest-labs/FLUX.1-dev ae.safetensors \
   --local-dir ComfyUI/models/vae
+
+echo ""
+echo "Step 3b of 4 — Flux CLIP encoders (~9 GB)"
 $HF download comfyanonymous/flux_text_encoders \
   clip_l.safetensors t5xxl_fp16.safetensors \
   --local-dir ComfyUI/models/clip
@@ -46,5 +57,5 @@ $HF download guozinan/PuLID pulid_flux_v0.9.1.safetensors \
 
 echo ""
 echo "All weights downloaded."
-echo "Start ComfyUI: cd ComfyUI && source venv/bin/activate && python main.py"
+echo "Start ComfyUI: bash scripts/launch_comfyui.sh"
 echo "Open: http://127.0.0.1:8188"
