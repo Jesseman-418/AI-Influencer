@@ -35,23 +35,23 @@ fi
 mkdir -p ComfyUI/models/{unet,vae,clip,pulid,insightface}
 
 echo ""
-echo "Step 2 of 4 — Flux.1-dev (~12 GB, gated)"
-$HF download black-forest-labs/FLUX.1-dev flux1-dev.safetensors \
+echo "Step 2 of 4 — Flux.1-dev FP8 (~12 GB, half-precision, identical face quality)"
+$HF download Comfy-Org/flux1-dev flux1-dev-fp8.safetensors \
   --local-dir ComfyUI/models/unet
 
 echo ""
-echo "Step 3a of 4 — Flux VAE"
+echo "Step 3a of 4 — Flux VAE (~330 MB)"
 $HF download black-forest-labs/FLUX.1-dev ae.safetensors \
   --local-dir ComfyUI/models/vae
 
 echo ""
-echo "Step 3b of 4 — Flux CLIP encoders (~9 GB)"
+echo "Step 3b of 4 — Flux CLIP encoders FP8 (~5 GB)"
 $HF download comfyanonymous/flux_text_encoders \
-  clip_l.safetensors t5xxl_fp16.safetensors \
+  clip_l.safetensors t5xxl_fp8_e4m3fn.safetensors \
   --local-dir ComfyUI/models/clip
 
 echo ""
-echo "Step 4 of 4 — PuLID-Flux II weights"
+echo "Step 4 of 4 — PuLID-Flux II weights (~1.5 GB)"
 $HF download guozinan/PuLID pulid_flux_v0.9.1.safetensors \
   --local-dir ComfyUI/models/pulid
 
